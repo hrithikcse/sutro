@@ -40,6 +40,11 @@ before(async () => {
       models.push(json.model);
       if (busy.includes(json.model)) {
         if (busyStatus === "hang") return;
+        const send = (choice) => `data: ${JSON.stringify({ choices: [choice] })}\n\n`;
+        if (busyStatus === "cut") return res.end(send({ delta: { content: "It is O(n^2) [1]. And" } }));
+        if (busyStatus === "blocked") return res.end(send({ delta: { content: "It is [1]. And" } }) + send({ delta: {}, finish_reason: "length" }) + "data: [DONE]\n\n");
+        if (busyStatus === "error") return res.end(send({ delta: { content: "It is [1]. And" } }) + 'data: {"error":{"code":503}}\n\n');
+        if (busyStatus === "bold") return res.end(send({ delta: { content: "- **OSPF:** a [1].\n- **RIP (" }, finish_reason: "stop" }) + "data: [DONE]\n\n");
         if (busyStatus === "empty") return res.end("data: [DONE]\n\n");
         return res.writeHead(busyStatus).end();
       }
@@ -363,4 +368,32 @@ test("the reply language follows the question", async () => {
   reply = "Holo O(n^2) [1].";
   await ask("Quick sort er worst case ki?");
   assert.match(prompts[0].at(-1).content, /Answer in: Banglish/);
+});
+
+test("a reply that is cut off is written again by a backup", async () => {
+  config.ai.key = "k";
+  reply = "Whole answer [1].";
+  for (busyStatus of ["cut", "blocked", "error", "bold"]) {
+    busy = ["main"];
+    const { events, done } = await ask("Quick sort er worst case ki?");
+    assert.equal(done.text, "Whole answer [1].", busyStatus);
+    const restart = events.findIndex((e) => e.type === "restart");
+    assert.ok(restart > 0);
+    assert.equal(events.slice(restart).filter((e) => e.type === "delta").map((e) => e.text).join(""), "Whole answer [1].");
+    // every model cut off: quote the source rather than show half an answer
+    busy = ["main", "backup-1", "backup-2"];
+    assert.equal((await ask("Quick sort er worst case ki?")).done.mode, "quoted");
+  }
+});
+
+test("the last event is read even without a final line break", async () => {
+  config.ai.key = "k";
+  const { streamChat } = await import("../src/ai/provider.js");
+  const real = globalThis.fetch;
+  globalThis.fetch = async () => new Response('data: {"choices":[{"delta":{"content":"one "}}]}\n\ndata: {"choices":[{"delta":{"content":"two"},"finish_reason":"stop"}]}');
+  try {
+    let text = "";
+    for await (const part of streamChat([])) text += part;
+    assert.equal(text, "one two");
+  } finally { globalThis.fetch = real; }
 });

@@ -21,7 +21,7 @@ export async function review({ kind, course, topic, title, text }) {
     for await (const part of streamChat([
       { role: "system", content: SYSTEM },
       { role: "user", content: `Kind: ${kind}\nCourse: ${course}\nTopic: ${topic || "not given"}\n<post>\n${clean(title)}\n\n${clean(text)}\n</post>` },
-    ])) reply += part;
+    ])) reply = part === null ? "" : reply + part;
     const { verdict, reason } = JSON.parse(reply.slice(reply.indexOf("{"), reply.lastIndexOf("}") + 1));
     if (!VERDICTS.includes(verdict)) throw new Error("unknown verdict");
     return { verdict, reason: String(reason || "").slice(0, 300) };

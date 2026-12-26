@@ -32,6 +32,7 @@ export default function Ask() {
       await streamAsk({ question, course: only || undefined, history }, (e) => {
         if (e.type === "sources") update(() => ({ sources: e.sources }));
         if (e.type === "delta") update((t) => ({ text: t.text + e.text }));
+        if (e.type === "restart") update(() => ({ text: "" }));
         if (e.type === "done") update(() => ({ text: e.text, sources: e.sources, mode: e.mode, similar: e.similar, logId: e.id }));
       }, control.signal);
       update((t) => ({ busy: false, stopped: !t.mode }));

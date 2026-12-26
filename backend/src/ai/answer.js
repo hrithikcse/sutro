@@ -49,6 +49,7 @@ async function underDailyLimit() {
 }
 
 // Yields { type: "sources" }, then { type: "delta" }..., then exactly one { type: "done" }.
+// { type: "restart" } means the text so far was cut off and is being written again.
 export async function* answer({ question, history = [], course, user }) {
   const scope = { kinds: ["resource", "answer"], course };
   let mode = aiEnabled() && (await underDailyLimit()) ? "ai" : "quoted";
@@ -83,6 +84,12 @@ export async function* answer({ question, history = [], course, user }) {
       ];
       let held = true;
       for await (const delta of streamChat(messages)) {
+        if (delta === null) {
+          text = "";
+          if (!held) yield { type: "restart" };
+          held = true;
+          continue;
+        }
         text += delta;
         // Hold back the first characters until we know this is not a refusal
         if (held && REFUSAL.startsWith(text.trim().slice(0, REFUSAL.length))) continue;

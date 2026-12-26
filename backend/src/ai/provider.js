@@ -42,24 +42,42 @@ export async function embed(texts) {
   }
 }
 
+// Yields text, and throws if the reply was cut off: an error in the stream, a finish reason
+// other than "stop", a connection that closed early, or bold text that never closes.
 async function* readStream(body) {
   const decoder = new TextDecoder();
-  let buffer = "";
+  let buffer = "", all = "", finish = null, ended = false;
+  const read = (line) => {
+    if (!line.startsWith("data:")) return "";
+    const data = line.slice(5).trim();
+    if (!data) return "";
+    if (data === "[DONE]") { ended = true; return ""; }
+    const json = JSON.parse(data);
+    if (json.error) throw new Error(`error in stream: ${json.error.message || json.error.code || "unknown"}`);
+    finish = json.choices?.[0]?.finish_reason || finish;
+    return json.choices?.[0]?.delta?.content || "";
+  };
   for await (const bytes of body) {
     buffer += decoder.decode(bytes, { stream: true });
     const lines = buffer.split("\n");
     buffer = lines.pop();
     for (const line of lines) {
-      const data = line.replace(/^data:\s*/, "").trim();
-      if (!line.startsWith("data:") || !data || data === "[DONE]") continue;
-      const text = JSON.parse(data).choices?.[0]?.delta?.content;
+      const text = read(line);
+      all += text;
       if (text) yield text;
     }
   }
+  // The last event may arrive without a line break after it
+  const rest = read(buffer + decoder.decode());
+  all += rest;
+  if (rest) yield rest;
+  if (!all) throw new Error("empty reply");
+  if (finish ? finish !== "stop" : !ended) throw new Error(`reply cut off (${finish || "connection closed"})`);
+  if ((all.match(/\*\*/g) || []).length % 2) throw new Error("reply cut off (unfinished text)");
 }
 
-// Tries each model until one starts to answer. A model that is busy, slow to start or silent is
-// skipped, but once text has been sent we stay with that model.
+// Tries each model until one gives a complete answer. A model that is busy, slow to start or cut
+// off is skipped. Yields null when text already sent must be thrown away because of a restart.
 export async function* streamChat(messages) {
   const models = [...new Set([config.ai.model, ...config.ai.fallbacks])];
   for (const [i, model] of models.entries()) {
@@ -72,15 +90,15 @@ export async function* streamChat(messages) {
         if (!started) {
           started = true;
           clearTimeout(timer);
-          timer = setTimeout(() => control.abort(), 30_000);
+          timer = setTimeout(() => control.abort(), 20_000);
         }
         yield text;
       }
-      if (started) return;
-      throw new Error("empty reply");
+      return;
     } catch (error) {
-      if (started || i === models.length - 1 || !worthAnotherTry(error)) throw error;
-      console.warn(`${model} is unavailable (${error.status || error.message}), trying ${models[i + 1]}`);
+      if (i === models.length - 1 || !worthAnotherTry(error)) throw error;
+      console.warn(`${model} failed (${error.status || error.message}), trying ${models[i + 1]}`);
+      if (started) yield null;
     } finally {
       clearTimeout(timer);
     }
