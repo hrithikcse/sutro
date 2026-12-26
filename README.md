@@ -65,8 +65,7 @@ The AI never has the last word: moderators can overrule it. With no AI key, the 
 
 ## Stack
 
-React, Vite, Express, MongoDB (the only database: content, search passages, vectors, images, rate limits). Any OpenAI-compatible AI provider; defaults to Google Gemini.
-
+React, Vite, Express, MongoDB (the only database: content, search passages, vectors, images, rate limits).
 ## Run it locally
 
 Needs Node 22 and a MongoDB (local or Atlas).
@@ -81,31 +80,10 @@ npm run dev:web                         # terminal 2, then open http://localhost
 
 `npm test` runs the API tests against `mongodb://127.0.0.1:27017/puthi_test` (it wipes that database; override with `MONGODB_URI_TEST`).
 
-## Deploy to Vercel
-
-1. **MongoDB Atlas.** Create a free cluster in Mumbai, to match `regions` in `vercel.json`. Add a database user. Under Network Access allow `0.0.0.0/0`, because Vercel functions have no fixed IP, and use a long random password. Copy the connection string and add the database name: `...mongodb.net/puthi?...`
-2. **AI key (optional).** Create a key in Google AI Studio. Keep billing off on that project if you never want to be charged.
-3. **Seed from your computer.** Put `MONGODB_URI`, and `AI_API_KEY` if you have one, in `backend/.env`, then `npm run seed`. Save the password it prints.
-4. **Vercel.** Import the GitHub repository. Leave the root directory and build settings alone. Add environment variables, then deploy:
-
-| Variable | Value |
-|---|---|
-| `MONGODB_URI` | your Atlas connection string |
-| `JWT_SECRET` | output of `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `AI_API_KEY` | optional |
-| `DEMO_LOGIN` | `true` to show "Try the demo account" |
-
-To change the demo password later, edit `DEMO_PASSWORD` in `backend/.env` and run `npm run demo-password --prefix backend`.
-
-If you add the AI key after seeding, run `npm run reindex --prefix backend` once so existing passages get vectors.
-
-A daily cron job calls `/api/health`, which pings MongoDB so Atlas doesn't pause the free cluster for inactivity. When the library grows past a few hundred passages, run `npm run vector-index --prefix backend` and set `ATLAS_VECTOR_INDEX=passages`.
-
 ## Known limits
 
 - Ask reads the notes students write about a source, not the linked page itself.
 - The AI check judges the notes, not the page behind the link, and it can miss mistakes.
-- There is no password reset, because accounts have no email.
 - Keyword-only mode handles Bangla and Banglish questions only when they contain the English term. Embeddings remove most of that limit.
 
 ## Background
