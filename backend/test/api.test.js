@@ -13,7 +13,7 @@ const { createApp } = await import("../src/app.js");
 const { config } = await import("../src/config.js");
 const { seed } = await import("../scripts/seed.js");
 const { Chunk, Question, User } = await import("../src/models/index.js");
-const { stem, split } = await import("../src/ai/text.js");
+const { replyLanguage, stem, split } = await import("../src/ai/text.js");
 
 const app = createApp();
 let models = [], busyStatus = 503, verdict = "ok", reviewed = [];
@@ -353,4 +353,14 @@ test("a model that hangs or says nothing is skipped", async () => {
     assert.deepEqual(models, ["main", "backup-1"]);
   }
   config.ai.firstTokenMs = 10_000;
+});
+
+test("the reply language follows the question", async () => {
+  assert.match(replyLanguage("OSPF ar RIP er parthokko ki?"), /^Banglish/);
+  assert.match(replyLanguage("কুইক সর্ট কী?"), /^Bangla,/);
+  for (const q of ["What is an ER diagram?", "How does RSA encryption work?"]) assert.equal(replyLanguage(q), "English.");
+  config.ai.key = "k";
+  reply = "Holo O(n^2) [1].";
+  await ask("Quick sort er worst case ki?");
+  assert.match(prompts[0].at(-1).content, /Answer in: Banglish/);
 });

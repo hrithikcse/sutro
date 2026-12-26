@@ -49,3 +49,10 @@ export function split(text, max = 900) {
   if (current.trim()) out.push(current);
   return out;
 }
+
+// Small models drift between scripts, so we work out the language and tell them exactly what to use
+const BANGLISH = /\b(ki|keno|kano|kivabe|kibhabe|kemne|kokhon|kothay|koyta|koita|parthokko|tofat|mane|kore|korbo|korte|korle|hoy|hobe|lage|jonno|theke|diye|bolo|bolen|bujhiye|bujhao)\b/i;
+export const replyLanguage = (text) =>
+  /[\u0980-\u09ff]/.test(text) ? "Bangla, in Bangla script. Keep technical terms in English."
+    : BANGLISH.test(text) ? "Banglish: Bangla sentences spelled with English letters, for example \"Quick sort er worst case holo O(n^2), jokhon pivot bar bar shobcheye chhoto hoy\". Never use Bangla script."
+      : "English.";
