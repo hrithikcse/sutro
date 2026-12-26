@@ -1,11 +1,11 @@
 import { config } from "../config.js";
 
-const post = async (path, body, timeout) => {
+const post = async (path, body, signal) => {
   const res = await fetch(config.ai.baseUrl + path, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.ai.key}` },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(timeout),
+    signal,
   });
   if (!res.ok) throw Object.assign(new Error(`AI provider ${path} returned ${res.status}`), { status: res.status });
   return res;
@@ -27,7 +27,7 @@ export async function embed(texts) {
     for (let i = 0; i < texts.length; i += 50) {
       const send = () => post("/embeddings", {
         model: config.ai.embedModel, input: texts.slice(i, i + 50), dimensions: config.ai.embedDim,
-      }, 15_000);
+      }, AbortSignal.timeout(8_000));
       const res = await send().catch(async (error) => {
         if (!(error.status >= 500 || error.status === 429)) throw error;
         await wait(700);
@@ -42,21 +42,10 @@ export async function embed(texts) {
   }
 }
 
-export async function* streamChat(messages) {
-  let res;
-  const models = [config.ai.model, ...config.ai.fallbacks];
-  for (const [i, model] of models.entries()) {
-    try {
-      res = await post("/chat/completions", { model, messages, stream: true }, 25_000);
-      break;
-    } catch (error) {
-      if (i === models.length - 1 || !worthAnotherTry(error)) throw error;
-      console.warn(`${model} is unavailable (${error.status || error.name}), trying ${models[i + 1]}`);
-    }
-  }
+async function* readStream(body) {
   const decoder = new TextDecoder();
   let buffer = "";
-  for await (const bytes of res.body) {
+  for await (const bytes of body) {
     buffer += decoder.decode(bytes, { stream: true });
     const lines = buffer.split("\n");
     buffer = lines.pop();
@@ -65,6 +54,35 @@ export async function* streamChat(messages) {
       if (!line.startsWith("data:") || !data || data === "[DONE]") continue;
       const text = JSON.parse(data).choices?.[0]?.delta?.content;
       if (text) yield text;
+    }
+  }
+}
+
+// Tries each model until one starts to answer. A model that is busy, slow to start or silent is
+// skipped, but once text has been sent we stay with that model.
+export async function* streamChat(messages) {
+  const models = [...new Set([config.ai.model, ...config.ai.fallbacks])];
+  for (const [i, model] of models.entries()) {
+    const control = new AbortController();
+    let timer = setTimeout(() => control.abort(), config.ai.firstTokenMs);
+    let started = false;
+    try {
+      const res = await post("/chat/completions", { model, messages, stream: true }, control.signal);
+      for await (const text of readStream(res.body)) {
+        if (!started) {
+          started = true;
+          clearTimeout(timer);
+          timer = setTimeout(() => control.abort(), 30_000);
+        }
+        yield text;
+      }
+      if (started) return;
+      throw new Error("empty reply");
+    } catch (error) {
+      if (started || i === models.length - 1 || !worthAnotherTry(error)) throw error;
+      console.warn(`${model} is unavailable (${error.status || error.message}), trying ${models[i + 1]}`);
+    } finally {
+      clearTimeout(timer);
     }
   }
 }

@@ -6,7 +6,7 @@ explain tell give show describe define mean means meaning difference differences
 work works working use used uses using need want know understand get got make best way good better one two also just any some more most
 question answer topic course simple simply simplest easy easily actually really
 ki keno kano kivabe kibhabe kemne mane kore kora korbo korte hoy hobe hoi er ar r ta ti te ke ba na je jodi tahole eta ota kon konta koto
-bujhiye bolo bolen den dao diye moddhe majhe parthokko tofat amake ami apni jonno theke
+kokhon kothay koyta koita lage lagbe hole chara bhalo ache nai hoyeche korle bujhiye bolo bolen den dao diye moddhe majhe parthokko tofat amake ami apni jonno theke
 কি কী কেন কীভাবে কিভাবে মানে করে করা হয় হবে এর আর টা এটা কোন জন্য থেকে মধ্যে পার্থক্য আমাকে বুঝিয়ে দাও দিন`.split(/\s+/));
 
 export function stem(word) {

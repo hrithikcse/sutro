@@ -24,10 +24,11 @@ export const config = {
   ai: {
     key: env.AI_API_KEY || "",
     baseUrl: aiBase,
-    model: env.AI_MODEL || "gemini-3.8-flash",
+    model: env.AI_MODEL || "gemini-3.5-flash-lite",
     // Tried in order when the main model is overloaded, out of quota or gone
-    fallbacks: (env.AI_FALLBACK_MODELS ?? (aiBase === GEMINI ? "gemini-3.5-flash-lite,gemini-3.1-flash-lite" : ""))
+    fallbacks: (env.AI_FALLBACK_MODELS ?? (aiBase === GEMINI ? "gemini-3.1-flash-lite,gemini-3.8-flash" : ""))
       .split(",").map((m) => m.trim()).filter(Boolean),
+    firstTokenMs: 10_000,
     embedModel: env.EMBED_MODEL ?? "gemini-embedding-001",
     embedDim: Number(env.EMBED_DIM) || 768,
     dailyLimit: Number(env.AI_DAILY_LIMIT) || 300,

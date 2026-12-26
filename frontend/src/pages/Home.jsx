@@ -4,7 +4,7 @@ import Shelf from "../components/Shelf.jsx";
 import { Loading, Problem, QuestionRow } from "../components/ui.jsx";
 import { useLoad, useTitle } from "../lib/app.jsx";
 
-const TRY = ["What is a phantom read?", "Quick sort er worst case ki?", "How many hosts fit in a /26 subnet?"];
+const TRY = ["What is a phantom read?", "Quick sort er worst case ki?", "How does RSA encryption work?"];
 
 export default function Home() {
   useTitle();

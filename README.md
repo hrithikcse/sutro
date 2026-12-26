@@ -4,6 +4,8 @@
 
 A course library that answers students' questions **only from sources students have added**, cites each one, and says so when it doesn't know. A question it can't answer becomes a visible gap. When someone fills the gap and the answer is accepted, Ask can cite it from then on.
 
+**[Try it live](https://sutro-eight.vercel.app)**. No sign-up needed: press Sign in, then "Try the demo account".
+
 ![Sutro home page](docs/sutro-home.png)
 
 ## The name

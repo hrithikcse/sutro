@@ -38,7 +38,11 @@ before(async () => {
       }
       prompts.push(json.messages);
       models.push(json.model);
-      if (busy.includes(json.model)) return res.writeHead(busyStatus).end();
+      if (busy.includes(json.model)) {
+        if (busyStatus === "hang") return;
+        if (busyStatus === "empty") return res.end("data: [DONE]\n\n");
+        return res.writeHead(busyStatus).end();
+      }
       if (reply === null) return res.writeHead(500).end();
       for (const part of reply.match(/[\s\S]{1,5}/g)) res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: part } }] })}\n\n`);
       res.end("data: [DONE]\n\n");
@@ -155,7 +159,7 @@ test("AI answers stream, and invented citations are removed", async () => {
 test("AI refusals and uncited answers count as missing", async () => {
   config.ai.key = "k";
   for (reply of ["NOT_IN_LIBRARY", "A confident answer with no citation."]) {
-    const { events, done } = await ask("why does dijkstra fail with negative edges?");
+    const { events, done } = await ask("who invented dijkstra algorithm and in which city?");
     assert.equal(done.mode, "missing");
     assert.ok(!JSON.stringify(events).includes("NOT_IN_LIBRARY"));
   }
@@ -319,4 +323,34 @@ test("the demo account can't damage sample content", async () => {
   await demo.post(`/api/answers/${old.acceptedAnswer}/accept`).expect(403);
   const { body } = await demo.post("/api/questions").field({ title: "A fresh question to delete", course: "CSE110" }).expect(201);
   await demo.delete(`/api/questions/${body._id}`).expect(204);
+});
+
+test("a clear match is quoted when the model refuses or forgets to cite", async () => {
+  config.ai.key = "k";
+  for (reply of ["NOT_IN_LIBRARY", "O(n^2), when the pivot is bad."]) {
+    const { done } = await ask("Quick sort er worst case ki?");
+    assert.equal(done.mode, "quoted");
+    assert.match(done.text, /falls to O\(n\^2\).*\[1\]/);
+  }
+});
+
+test("other citation styles are understood", async () => {
+  config.ai.key = "k";
+  for (reply of ["It is O(n^2) [Source 1].", "It is O(n^2) 【1】.", "It is O(n^2) [1, 9]."]) {
+    const { done } = await ask("Quick sort er worst case ki?");
+    assert.equal(done.mode, "ai");
+    assert.equal(done.text, "It is O(n^2) [1].");
+  }
+});
+
+test("a model that hangs or says nothing is skipped", async () => {
+  config.ai.key = "k";
+  config.ai.firstTokenMs = 200;
+  reply = "Yes [1].";
+  for (busyStatus of ["hang", "empty"]) {
+    [models, busy] = [[], ["main"]];
+    assert.equal((await ask("Quick sort er worst case ki?")).done.mode, "ai");
+    assert.deepEqual(models, ["main", "backup-1"]);
+  }
+  config.ai.firstTokenMs = 10_000;
 });
