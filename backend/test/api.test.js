@@ -363,6 +363,11 @@ test("a model that hangs or says nothing is skipped", async () => {
 test("the reply language follows the question", async () => {
   assert.match(replyLanguage("OSPF ar RIP er parthokko ki?"), /^Banglish/);
   assert.match(replyLanguage("কুইক সর্ট কী?"), /^Bangla,/);
+  assert.match(replyLanguage("ar merge sort er?"), /^Banglish/);
+  assert.match(replyLanguage("merge sort?", "Quick sort er worst case ki?"), /^Banglish/);
+  assert.equal(replyLanguage("Why?", "Quick sort er worst case ki?"), "English.");
+  assert.equal(replyLanguage("what is an er diagram"), "English.");
+  assert.equal(replyLanguage("ER diagram"), "English.");
   for (const q of ["What is an ER diagram?", "How does RSA encryption work?"]) assert.equal(replyLanguage(q), "English.");
   config.ai.key = "k";
   reply = "Holo O(n^2) [1].";

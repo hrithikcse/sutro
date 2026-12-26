@@ -80,7 +80,7 @@ export async function* answer({ question, history = [], course, user }) {
       const messages = [
         { role: "system", content: SYSTEM },
         ...history.slice(-3).flatMap((h) => [{ role: "user", content: h.question }, { role: "assistant", content: h.answer }]),
-        { role: "user", content: `Sources:\n\n${listing}\n\nQuestion: ${question}\n\nAnswer in: ${replyLanguage(question)}` },
+        { role: "user", content: `Sources:\n\n${listing}\n\nQuestion: ${question}\n\nAnswer in: ${replyLanguage(question, previous)}` },
       ];
       let held = true;
       for await (const delta of streamChat(messages)) {

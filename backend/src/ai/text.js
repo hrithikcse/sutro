@@ -52,7 +52,19 @@ export function split(text, max = 900) {
 
 // Small models drift between scripts, so we work out the language and tell them exactly what to use
 const BANGLISH = /\b(ki|keno|kano|kivabe|kibhabe|kemne|kokhon|kothay|koyta|koita|parthokko|tofat|mane|kore|korbo|korte|korle|hoy|hobe|lage|jonno|theke|diye|bolo|bolen|bujhiye|bujhao)\b/i;
-export const replyLanguage = (text) =>
-  /[\u0980-\u09ff]/.test(text) ? "Bangla, in Bangla script. Keep technical terms in English."
-    : BANGLISH.test(text) ? "Banglish: Bangla sentences spelled with English letters, for example \"Quick sort er worst case holo O(n^2), jokhon pivot bar bar shobcheye chhoto hoy\". Never use Bangla script."
-      : "English.";
+// "ar" and "er" are too short to trust alone ("er diagram"), so they count only without English grammar words
+const MAYBE_BANGLISH = /\b([Aa]r|er|[Tt]ar|[Ee]ta|[Oo]ta|[Tt]ahole|[Nn]a)\b/;
+const ENGLISH = /\b(what|why|how|when|where|which|who|is|are|was|does|do|did|can|the|a|an|of|and|in|to|explain|define|describe|compare)\b/i;
+const LANGUAGES = {
+  bangla: "Bangla, in Bangla script. Keep technical terms in English.",
+  banglish: "Banglish: Bangla sentences spelled with English letters, for example \"Quick sort er worst case holo O(n^2), jokhon pivot bar bar shobcheye chhoto hoy\". Never use Bangla script.",
+  english: "English.",
+};
+const detect = (text) =>
+  /[\u0980-\u09ff]/.test(text) ? "bangla"
+    : BANGLISH.test(text) ? "banglish"
+      : ENGLISH.test(text) ? "english"
+        : MAYBE_BANGLISH.test(text) ? "banglish" : null;
+
+// A follow-up like "merge sort?" shows no language of its own, so it keeps the one before it
+export const replyLanguage = (text, previous = "") => LANGUAGES[detect(text) ?? detect(previous) ?? "english"];
