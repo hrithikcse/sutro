@@ -5,7 +5,7 @@ import { after, before, beforeEach, test } from "node:test";
 process.env.NODE_ENV = "test";
 process.env.JWT_SECRET = "test-secret";
 process.env.DEMO_LOGIN = "true";
-const uri = process.env.MONGODB_URI_TEST || "mongodb://127.0.0.1:27017/puthi_test";
+const uri = process.env.MONGODB_URI_TEST || "mongodb://127.0.0.1:27017/sutro_test";
 
 const { default: mongoose } = await import("mongoose");
 const { default: request } = await import("supertest");

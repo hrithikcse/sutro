@@ -12,11 +12,11 @@ export const Icon = ({ name, filled }) => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={PATHS[name]} /></svg>
 );
 
-// Three leaves of a manuscript on one string. The middle leaf is missing.
+// A citation mark, like the [1] beside every answer
 export const Logo = () => (
-  <svg className="logo" viewBox="0 0 32 26" aria-hidden="true">
-    <path fillRule="evenodd" fill="var(--lapis)" d="M2 0h28a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2Zm14 1.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM2 19h28a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2Zm14 1.7a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z" />
-    <rect x="1" y="10.25" width="30" height="5.5" fill="none" stroke="var(--ochre-line)" strokeWidth="1.8" pathLength="50" strokeDasharray="3 2" />
+  <svg className="logo" viewBox="0 0 32 28" aria-hidden="true">
+    <path fill="none" stroke="var(--lapis)" strokeWidth="4.5" d="M11 2.25H3.25v23.5H11M21 2.25h7.75v23.5H21" />
+    <circle cx="16" cy="14" r="4.75" fill="var(--ochre-line)" />
   </svg>
 );
 

@@ -51,7 +51,7 @@ export function useLoad(path) {
 }
 
 export function useTitle(title) {
-  useEffect(() => { document.title = title ? `${title} | Puthi` : "Puthi"; }, [title]);
+  useEffect(() => { document.title = title ? `${title} | Sutro` : "Sutro"; }, [title]);
 }
 
 export function ago(date) {

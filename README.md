@@ -1,6 +1,6 @@
-# Puthi (পুঁথি)
+# Sutro (সূত্র)
 
-**Written by students. Honest about its missing pages.**
+**Answers with sources. Honest when there are none.**
 
 A course library that answers students' questions **only from sources students have added**, cites each one, and says so when it doesn't know. A question it can't answer becomes a visible gap. When someone fills the gap and the answer is accepted, Ask can cite it from then on.
 
@@ -8,11 +8,11 @@ A course library that answers students' questions **only from sources students h
 
 ## The name
 
-A *puthi* is a handwritten Bengali manuscript, copied and passed from person to person. Many survive with pages missing. This app works the same way: students write it together, and it shows which pages are still missing.
+*Sutro* (সূত্র) means "source" in Bangla. It is also the word for a formula, and for a clue. The app only answers when it has one.
 
 ## Why it exists
 
-General chatbots answer course questions confidently whether or not they are right, and good answers students write for each other get lost in group chats. Puthi connects the two:
+General chatbots answer course questions confidently whether or not they are right, and good answers students write for each other get lost in group chats. Sutro connects the two:
 
 1. **Ask** searches the library and answers with numbered citations. Click one to see the exact passage.
 2. If nothing matches, it **refuses to guess** and shows similar open questions, or lets you post yours.
@@ -78,7 +78,7 @@ npm run dev:api                         # terminal 1
 npm run dev:web                         # terminal 2, then open http://localhost:5173
 ```
 
-`npm test` runs the API tests against `mongodb://127.0.0.1:27017/puthi_test` (it wipes that database; override with `MONGODB_URI_TEST`).
+`npm test` runs the API tests against `mongodb://127.0.0.1:27017/sutro_test` (it wipes that database; override with `MONGODB_URI_TEST`).
 
 ## Known limits
 
@@ -88,4 +88,4 @@ npm run dev:web                         # terminal 2, then open http://localhost
 
 ## Background
 
-Puthi began as a rewrite of a university course project. Ask, the gap loop, sessions and permissions, moderation, tests and the interface are new.
+Sutro began as a rewrite of a university course project. Ask, the gap loop, sessions and permissions, moderation, tests and the interface are new.

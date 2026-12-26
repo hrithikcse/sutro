@@ -17,8 +17,8 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <h1>Written by students. Honest about its missing pages.</h1>
-        <p className="lede">Ask a course question and Puthi answers only from sources students have added, with a link to each one. When it doesn’t know, it says so, and your question becomes the next page to fill.</p>
+        <h1>Answers with sources. Honest when there are none.</h1>
+        <p className="lede">Ask a course question and Sutro answers only from sources students have added, with a link to each one. When it doesn’t know, it says so, and your question becomes the next gap to fill.</p>
         <AskBox big onAsk={ask} />
         <ul className="tries" aria-label="Example questions">{TRY.map((q) => <li key={q}><button onClick={() => ask(q)}>{q}</button></li>)}</ul>
       </section>

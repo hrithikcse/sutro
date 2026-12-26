@@ -6,7 +6,7 @@ import { config } from "./config.js";
 
 await connect();
 const server = createApp().listen(config.port, () => {
-  console.log(`Puthi is running on http://localhost:${config.port}`);
+  console.log(`Sutro is running on http://localhost:${config.port}`);
   console.log(aiEnabled() ? `Ask writes answers with ${config.ai.model}` : "No AI_API_KEY: Ask will quote sources instead of writing answers");
 });
 

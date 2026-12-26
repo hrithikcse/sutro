@@ -69,7 +69,7 @@ export default function Layout() {
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <div className="wrap top-row">
-          <Link className="wordmark" to="/"><Logo />Puthi</Link>
+          <Link className="wordmark" to="/"><Logo />Sutro</Link>
           <nav aria-label="Main">
             <NavLink to="/ask">Ask</NavLink><NavLink to="/library">Library</NavLink><NavLink to="/questions">Questions</NavLink>
           </nav>
@@ -93,7 +93,7 @@ export default function Layout() {
       </header>
       <main id="main" className="wrap" tabIndex={-1}><Outlet /></main>
       <footer className="wrap foot">
-        <p><strong lang="bn">পুঁথি</strong> (puthi): a handwritten Bengali manuscript, copied and passed from person to person. Many survive with pages missing.</p>
+        <p><strong lang="bn">সূত্র</strong> (sutro) means “source” in Bangla. It is also the word for a formula, and for a clue.</p>
       </footer>
       <ScrollRestoration />
     </>

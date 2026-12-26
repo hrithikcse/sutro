@@ -16,7 +16,7 @@ if (production && (!env.JWT_SECRET || env.JWT_SECRET.length < 32 || !env.MONGODB
 export const config = {
   production,
   port: Number(env.PORT) || 5000,
-  mongoUri: env.MONGODB_URI || "mongodb://127.0.0.1:27017/puthi",
+  mongoUri: env.MONGODB_URI || "mongodb://127.0.0.1:27017/sutro",
   jwtSecret: env.JWT_SECRET || "development-only-secret",
   // Vercel puts exactly one proxy in front of the function
   trustProxy: Number(env.TRUST_PROXY) || (env.VERCEL ? 1 : 0),

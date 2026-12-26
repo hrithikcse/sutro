@@ -20,7 +20,7 @@ export const parse = (schema, data) => {
   throw new HttpError(400, Object.values(fields)[0], fields);
 };
 
-const COOKIE = "puthi_session";
+const COOKIE = "sutro_session";
 const cookieOptions = { httpOnly: true, sameSite: "lax", secure: config.production, path: "/" };
 
 export const startSession = (res, user) =>
